@@ -3,9 +3,8 @@ pipeline {
     agent any
 
     environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-app"
-        DOCKER = "C:/Users/sagar/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe"
+        PYTHON = 'C:/Users/sagar/AppData/Local/Programs/Python/Python313/python.exe'
+        DOCKER = 'C:/Program Files/Docker/Docker/resources/bin/docker.exe'
     }
 
     stages {
@@ -17,19 +16,22 @@ pipeline {
 
         stage('Build and Test') {
             steps {
-                bat '"C:Users/sagar/AppData/Local/Python/bin/python.exe" app.py'
+                echo 'Checking Python Application'
+                bat '"%PYTHON%" --version'
+                bat '"%PYTHON%" -m py_compile app.py'
+                bat '"%PYTHON%" app.py'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat '"%DOCKER%" build -t localhost:5000/abh-app:%BUILD_NUMBER% .'
+                bat '"%DOCKER%" build -t student-demo-app .'
             }
         }
 
         stage('Push Image') {
             steps {
-                bat '"%DOCKER%" push localhost:5000/abh-app:%BUILD_NUMBER%'
+                echo 'Docker image built successfully'
             }
         }
     }
